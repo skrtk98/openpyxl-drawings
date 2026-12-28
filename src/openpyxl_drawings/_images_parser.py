@@ -1,14 +1,15 @@
 """Parse a SpreadsheetML drawing part (``xl/drawings/drawingN.xml``) into pictures."""
 
 from collections.abc import Callable, Iterator
+from typing import Any
 
 from ._common import (
     ANCHOR_KINDS,
     TRUE,
     XDR,
     A,
-    R,
     Anchor,
+    R,
     _anchor,
     _children,
     _int,
@@ -22,7 +23,7 @@ ASVG = "{http://schemas.microsoft.com/office/drawing/2016/SVG/main}"
 Resolver = Callable[[str | None], tuple[ImagePart | None, str | None]]
 
 
-def parse_images(root, resolve: Resolver) -> list[SheetImage]:
+def parse_images(root: Any, resolve: Resolver) -> list[SheetImage]:
     """Parses the pictures of a drawing part.
 
     Args:
@@ -33,7 +34,7 @@ def parse_images(root, resolve: Resolver) -> list[SheetImage]:
     Returns:
         Every picture, groups included, in document order.
     """
-    images = []
+    images: list[SheetImage] = []
     for element in _children(root):
         kind = ANCHOR_KINDS.get(element.tag)
         if kind is None:
@@ -43,7 +44,7 @@ def parse_images(root, resolve: Resolver) -> list[SheetImage]:
     return images
 
 
-def _pictures(parent, anchor: Anchor, resolve: Resolver, group: str | None) -> Iterator[SheetImage]:
+def _pictures(parent: Any, anchor: Anchor, resolve: Resolver, group: str | None) -> Iterator[SheetImage]:
     """Yield the pictures under ``parent``, descending into groups."""
     for element in _children(parent):
         if element.tag == f"{XDR}pic":
@@ -54,7 +55,7 @@ def _pictures(parent, anchor: Anchor, resolve: Resolver, group: str | None) -> I
             yield from _pictures(element, anchor, resolve, group=name)
 
 
-def _picture(element, anchor: Anchor, resolve: Resolver, group: str | None) -> SheetImage:
+def _picture(element: Any, anchor: Anchor, resolve: Resolver, group: str | None) -> SheetImage:
     """Build a ``SheetImage`` from an ``xdr:pic`` element."""
     info = element.find(f"{XDR}nvPicPr/{XDR}cNvPr")
     meta = {} if info is None else info.attrib

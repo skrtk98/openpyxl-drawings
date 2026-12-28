@@ -1,6 +1,7 @@
 """Workbook and Worksheet subclasses that expose shapes and pictures."""
 
 from collections.abc import Iterator
+from typing import cast
 
 from openpyxl.workbook.workbook import Workbook
 from openpyxl.worksheet.worksheet import Worksheet
@@ -88,7 +89,7 @@ class DrawingWorksheet(Worksheet):
 class DrawingWorkbook(Workbook):
     """A Workbook whose worksheets are ``DrawingWorksheet``."""
 
-    def create_sheet(self, title=None, index=None):
+    def create_sheet(self, title: str | None = None, index: int | None = None) -> Worksheet:
         """Creates a worksheet, at an optional index.
 
         Args:
@@ -100,7 +101,7 @@ class DrawingWorkbook(Workbook):
             read-only or write-only workbook.
         """
         if self.read_only or self.write_only:
-            return super().create_sheet(title, index)
+            return cast(Worksheet, super().create_sheet(title, index))
         ws = DrawingWorksheet(parent=self, title=title)
         self._add_sheet(sheet=ws, index=index)
         return ws
