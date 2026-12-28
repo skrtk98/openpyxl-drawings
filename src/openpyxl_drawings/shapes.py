@@ -75,6 +75,10 @@ class DrawingShape:
             share their group's anchor.
         text: Paragraphs joined by ``"\n"``, with line breaks (``a:br``)
             and fields (``a:fld``) kept; ``None`` if there is no text body.
+        html: HTML fragment of the text body with inline styles for font
+            size, weight, italic, underline, strike, color, font family and
+            baseline; ``None`` if there is no text body. Colors from
+            ``schemeClr`` and theme font references are not resolved.
         description: Alternative text (``cNvPr/@descr``).
         hidden: Whether the shape is hidden.
         geometry: The preset geometry such as ``"rect"``, ``"custom"`` for
@@ -90,6 +94,7 @@ class DrawingShape:
     kind: ShapeKind
     anchor: Anchor
     text: str | None = None
+    html: str | None = field(default=None, kw_only=True)
     description: str | None = None
     hidden: bool = False
     geometry: str | None = None

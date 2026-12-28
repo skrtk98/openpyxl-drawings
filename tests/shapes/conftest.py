@@ -19,7 +19,9 @@ DRAWING_HEAD = (
     ' xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main">'
 )
 
-SAMPLE_DRAWING = DRAWING_HEAD + """
+SAMPLE_DRAWING = (
+    DRAWING_HEAD
+    + """
 <xdr:twoCellAnchor editAs="oneCell">
   <xdr:from><xdr:col>1</xdr:col><xdr:colOff>1000</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>2000</xdr:rowOff></xdr:from>
   <xdr:to><xdr:col>4</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>5</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>
@@ -32,8 +34,9 @@ SAMPLE_DRAWING = DRAWING_HEAD + """
       <a:ln w="12700"><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill><a:prstDash val="dash"/></a:ln>
     </xdr:spPr>
     <xdr:txBody><a:bodyPr/>
-      <a:p><a:r><a:t>Hello</a:t></a:r><a:br/><a:r><a:t>World</a:t></a:r></a:p>
-      <a:p><a:fld id="{1}" type="slidenum"><a:t>42</a:t></a:fld><a:r><a:t>二行目</a:t></a:r></a:p>
+      <a:p><a:r><a:rPr sz="1800" b="1" i="1" u="sng" strike="sngStrike" baseline="30000"><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill><a:latin typeface="Arial"/></a:rPr><a:t>Hello</a:t></a:r><a:br/><a:r><a:t>World</a:t></a:r></a:p>
+      <a:p><a:fld id="{1}" type="slidenum"><a:rPr sz="900"/><a:t>42</a:t></a:fld><a:r><a:t>二行目</a:t></a:r></a:p>
+      <a:p><a:pPr algn="ctr"><a:defRPr sz="1200" b="1"><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></a:defRPr></a:pPr><a:r><a:rPr><a:solidFill><a:schemeClr val="accent1"/></a:solidFill></a:rPr><a:t>a &lt; b &amp; c</a:t></a:r><a:r><a:rPr b="0"><a:solidFill><a:srgbClr val="00FF00"/></a:solidFill></a:rPr><a:t> x</a:t></a:r></a:p>
     </xdr:txBody>
   </xdr:sp>
   <xdr:clientData/>
@@ -70,6 +73,7 @@ SAMPLE_DRAWING = DRAWING_HEAD + """
   <xdr:clientData/>
 </xdr:absoluteAnchor>
 </xdr:wsDr>"""
+)
 
 DRAWING_CT = "application/vnd.openxmlformats-officedocument.drawing+xml"
 DRAWING_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing"

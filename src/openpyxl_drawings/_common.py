@@ -8,7 +8,7 @@ Attributes:
 
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
 
 from openpyxl.utils import get_column_letter
 
@@ -124,7 +124,7 @@ class Transform:
     child_size: Size | None = None
 
 
-def _children(parent) -> Iterator:
+def _children(parent: Any) -> Iterator[Any]:
     """Iterates over child elements, looking through ``mc:AlternateContent``.
 
     Args:
@@ -147,26 +147,31 @@ def _children(parent) -> Iterator:
             yield child
 
 
+def _local(tag: str) -> str:
+    """Returns the local name of a namespaced tag, e.g. ``"solidFill"``."""
+    return tag.rsplit("}", 1)[-1]
+
+
 def _int(value: str | None, default: int = 0) -> int:
     """Converts an attribute or text value to int, or returns ``default`` if missing."""
     return default if value is None else int(value)
 
 
-def _point(element, x: str = "x", y: str = "y") -> Point | None:
+def _point(element: Any, x: str = "x", y: str = "y") -> Point | None:
     """Reads a Point from the ``x`` / ``y`` attributes, or ``None`` if no element."""
     if element is None:
         return None
     return Point(_int(element.get(x)), _int(element.get(y)))
 
 
-def _size(element) -> Size | None:
+def _size(element: Any) -> Size | None:
     """Reads a Size from the ``cx`` / ``cy`` attributes, or ``None`` if no element."""
     if element is None:
         return None
     return Size(_int(element.get("cx")), _int(element.get("cy")))
 
 
-def _marker(element) -> CellMarker | None:
+def _marker(element: Any) -> CellMarker | None:
     """Reads an ``xdr:from`` / ``xdr:to`` marker, converting to 1-based indexes."""
     if element is None:
         return None
@@ -178,7 +183,7 @@ def _marker(element) -> CellMarker | None:
     )
 
 
-def _anchor(element, kind: AnchorKind) -> Anchor:
+def _anchor(element: Any, kind: AnchorKind) -> Anchor:
     """Reads the placement of an anchor element.
 
     Args:
@@ -199,7 +204,7 @@ def _anchor(element, kind: AnchorKind) -> Anchor:
     )
 
 
-def _transform(xfrm) -> Transform | None:
+def _transform(xfrm: Any) -> Transform | None:
     """Reads an ``a:xfrm`` element, or returns ``None`` if there is none."""
     if xfrm is None:
         return None

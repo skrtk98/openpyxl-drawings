@@ -5,6 +5,7 @@ Works on both xml.etree and lxml elements, whichever openpyxl's
 """
 
 from collections.abc import Iterator
+from typing import Any
 
 from ._common import (
     ANCHOR_KINDS,
@@ -14,8 +15,10 @@ from ._common import (
     Anchor,
     _anchor,
     _children,
+    _local,
     _transform,
 )
+from ._text import parse_text_body
 from .shapes import Color, DrawingShape, Fill, Line, ShapeKind
 
 # shape tag -> (kind, non-visual properties tag, visual properties tag)
@@ -27,7 +30,7 @@ SHAPE_TAGS: dict[str, tuple[ShapeKind, str, str]] = {
 FILL_KINDS = {"noFill", "solidFill", "gradFill", "pattFill", "blipFill", "grpFill"}
 
 
-def parse_shapes(root) -> list[DrawingShape]:
+def parse_shapes(root: Any) -> list[DrawingShape]:
     """Parses the shapes of a drawing part.
 
     Pictures and chart frames are skipped.
@@ -39,7 +42,7 @@ def parse_shapes(root) -> list[DrawingShape]:
         The top-level shapes, in document order. Shapes inside groups are in
         their group's ``children``.
     """
-    shapes = []
+    shapes: list[DrawingShape] = []
     for element in _children(root):
         kind = ANCHOR_KINDS.get(element.tag)
         if kind is None:
@@ -49,12 +52,7 @@ def parse_shapes(root) -> list[DrawingShape]:
     return shapes
 
 
-def _local(tag: str) -> str:
-    """Returns the local name of a namespaced tag, e.g. ``"solidFill"``."""
-    return tag.rsplit("}", 1)[-1]
-
-
-def _shapes(parent, anchor: Anchor) -> Iterator[DrawingShape]:
+def _shapes(parent: Any, anchor: Anchor) -> Iterator[DrawingShape]:
     """Iterates over the shapes directly under an anchor or group.
 
     Args:
@@ -69,7 +67,7 @@ def _shapes(parent, anchor: Anchor) -> Iterator[DrawingShape]:
             yield _shape(element, anchor)
 
 
-def _shape(element, anchor: Anchor) -> DrawingShape:
+def _shape(element: Any, anchor: Anchor) -> DrawingShape:
     """Parses a single shape element.
 
     Args:
@@ -104,12 +102,14 @@ def _shape(element, anchor: Anchor) -> DrawingShape:
                 fill=_fill(ln),
             )
 
+    text_body = parse_text_body(element.find(f"{XDR}txBody"))
     return DrawingShape(
         id=int(meta["id"]) if "id" in meta else None,
         name=meta.get("name", ""),
         kind=kind,
         anchor=anchor,
-        text=_text(element),
+        text=None if text_body is None else text_body.text,
+        html=None if text_body is None else text_body.html,
         description=meta.get("descr"),
         hidden=meta.get("hidden") in TRUE,
         geometry=geometry,
@@ -120,7 +120,7 @@ def _shape(element, anchor: Anchor) -> DrawingShape:
     )
 
 
-def _fill(parent) -> Fill | None:
+def _fill(parent: Any) -> Fill | None:
     """Reads the fill set directly on an element.
 
     Args:
@@ -144,38 +144,7 @@ def _fill(parent) -> Fill | None:
                 color = Color(
                     kind=_local(color_el.tag),
                     value=color_el.get("val"),
-                    transforms=tuple(
-                        (_local(t.tag), t.get("val"))
-                        for t in color_el
-                        if isinstance(t.tag, str)
-                    ),
+                    transforms=tuple((_local(t.tag), t.get("val")) for t in color_el if isinstance(t.tag, str)),
                 )
         return Fill(kind=kind, color=color)
     return None
-
-
-def _text(shape) -> str | None:
-    r"""Reads the text of a shape.
-
-    Args:
-        shape: A shape element.
-
-    Returns:
-        The paragraphs joined by ``"\n"``, or ``None`` if the shape has no
-        ``xdr:txBody``.
-    """
-    body = shape.find(f"{XDR}txBody")
-    if body is None:
-        return None
-    return "\n".join(_paragraph_text(p) for p in body.findall(f"{A}p"))
-
-
-def _paragraph_text(paragraph) -> str:
-    r"""Joins the text runs and fields of an ``a:p``, turning ``a:br`` into ``"\n"``."""
-    parts = []
-    for child in paragraph:
-        if child.tag == f"{A}br":
-            parts.append("\n")
-        elif child.tag in (f"{A}r", f"{A}fld"):
-            parts.append(child.findtext(f"{A}t", default=""))
-    return "".join(parts)
