@@ -115,7 +115,16 @@ uv run ruff format --check .
 uv run mypy
 ```
 
-Releases are automated with [Release Please](https://github.com/googleapis/release-please): commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), and merging the release pull request creates a GitHub Release, which publishes to PyPI through Trusted Publishing.
+Releases are made with the [GitHub CLI](https://cli.github.com/). Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/). To release version `X.Y.Z`:
+
+```sh
+uv version --bump minor   # or patch / major; updates pyproject.toml and uv.lock
+git commit -am "chore: release vX.Y.Z"
+git push
+gh release create "vX.Y.Z" --title "vX.Y.Z" --generate-notes
+```
+
+Publishing the GitHub Release starts `publish.yml`, which checks that the tag matches `uv version --short`, runs tests and lint, builds the distributions and publishes them to PyPI through Trusted Publishing.
 
 ## License
 
