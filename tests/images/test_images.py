@@ -1,6 +1,5 @@
 import openpyxl
 import pytest
-from .conftest import EMF, JPEG, PNG, SVG
 
 from openpyxl_drawings import (
     CellMarker,

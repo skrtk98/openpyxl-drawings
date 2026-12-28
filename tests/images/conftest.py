@@ -35,13 +35,22 @@ def pic(id, name, blip, extra="", spPr="", crop=""):
 </xdr:pic>"""
 
 
-SHEET1_DRAWING = DRAWING_HEAD + f"""
+SHEET1_DRAWING = (
+    DRAWING_HEAD
+    + f"""
 <xdr:twoCellAnchor editAs="oneCell">
   <xdr:from><xdr:col>1</xdr:col><xdr:colOff>1000</xdr:colOff><xdr:row>2</xdr:row><xdr:rowOff>2000</xdr:rowOff></xdr:from>
   <xdr:to><xdr:col>4</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>9</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>
-  {pic(2, "Picture 1", '<a:blip r:embed="rId1"/>', 'descr="logo" title="Logo"',
-       '<a:xfrm rot="5400000" flipV="1"><a:off x="10" y="20"/><a:ext cx="300" cy="400"/></a:xfrm>',
-       '<a:srcRect l="1000" t="2000" r="3000" b="4000"/>')}
+  {
+        pic(
+            2,
+            "Picture 1",
+            '<a:blip r:embed="rId1"/>',
+            'descr="logo" title="Logo"',
+            '<a:xfrm rot="5400000" flipV="1"><a:off x="10" y="20"/><a:ext cx="300" cy="400"/></a:xfrm>',
+            '<a:srcRect l="1000" t="2000" r="3000" b="4000"/>',
+        )
+    }
   <xdr:clientData/>
 </xdr:twoCellAnchor>
 <xdr:twoCellAnchor>
@@ -76,7 +85,13 @@ SHEET1_DRAWING = DRAWING_HEAD + f"""
 </mc:AlternateContent>
 <xdr:absoluteAnchor>
   <xdr:pos x="100" y="200"/><xdr:ext cx="700" cy="800"/>
-  {pic(20, "Svg", '<a:blip r:embed="rId1"><a:extLst><a:ext uri="{{96DAC541-7B7A-43D3-8B79-37D633B846F1}}"><asvg:svgBlip r:embed="rId4"/></a:ext></a:extLst></a:blip>')}
+  {
+        pic(
+            20,
+            "Svg",
+            '<a:blip r:embed="rId1"><a:extLst><a:ext uri="{{96DAC541-7B7A-43D3-8B79-37D633B846F1}}"><asvg:svgBlip r:embed="rId4"/></a:ext></a:extLst></a:blip>',
+        )
+    }
   <xdr:clientData/>
 </xdr:absoluteAnchor>
 <xdr:oneCellAnchor>
@@ -92,6 +107,7 @@ SHEET1_DRAWING = DRAWING_HEAD + f"""
   <xdr:clientData/>
 </xdr:oneCellAnchor>
 </xdr:wsDr>"""
+)
 
 SHEET1_RELS = {
     "rId1": ("image", "../media/image1.png"),
@@ -102,7 +118,9 @@ SHEET1_RELS = {
     "rId6": ("image", "../media/missing.png"),
 }
 
-SHEET2_DRAWING = DRAWING_HEAD + f"""
+SHEET2_DRAWING = (
+    DRAWING_HEAD
+    + f"""
 <xdr:oneCellAnchor>
   <xdr:from><xdr:col>2</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>3</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>
   <xdr:ext cx="1" cy="1"/>
@@ -110,6 +128,7 @@ SHEET2_DRAWING = DRAWING_HEAD + f"""
   <xdr:clientData/>
 </xdr:oneCellAnchor>
 </xdr:wsDr>"""
+)
 
 SHEET2_RELS = {"rIdA": ("image", "/xl/media/image1.png")}
 
