@@ -18,11 +18,18 @@ Typical usage example:
         image.save(f"{image.name}.{image.format}")
 """
 
+from importlib.metadata import PackageNotFoundError, version
+
 from ._common import Anchor, CellMarker, Point, Size, Transform
 from .images import Crop, ImagePart, SheetImage
 from .reader import DrawingExcelReader, load_workbook
 from .shapes import Color, DrawingShape, Fill, Line
 from .workbook import DrawingWorkbook, DrawingWorksheet
+
+try:
+    __version__ = version("openpyxl-drawings")
+except PackageNotFoundError:  # pragma: no cover - running from a source tree
+    __version__ = "unknown"
 
 __all__ = [
     "Anchor",
