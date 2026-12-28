@@ -1,0 +1,24 @@
+# main にマージされた Conventional Commits からリリース用 PR を作り、
+# その PR をマージすると GitHub Release を作成する。
+# GitHub Release の published イベントが publish.yml を起動して PyPI に公開する。
+# RELEASE_PLEASE_TOKEN には contents と pull-requests（と issues）の書き込み権限が
+# ある PAT を設定する。GITHUB_TOKEN で作った Release では publish.yml が起動しないため。
+name: Release Please
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: googleapis/release-please-action@v5.0.4
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

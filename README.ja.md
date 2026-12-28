@@ -115,16 +115,7 @@ uv run ruff format --check .
 uv run mypy
 ```
 
-リリースは [GitHub CLI](https://cli.github.com/) で行います。コミットメッセージは [Conventional Commits](https://www.conventionalcommits.org/) に従います。バージョン `X.Y.Z` をリリースする手順は次のとおりです。
-
-```sh
-uv version --bump minor   # patch / major も可。pyproject.toml と uv.lock を更新する
-git commit -am "chore: release vX.Y.Z"
-git push
-gh release create "vX.Y.Z" --title "vX.Y.Z" --generate-notes
-```
-
-GitHub Release を公開すると `publish.yml` が起動し、タグと `uv version --short` の一致を確認したうえでテストと lint を実行し、配布物をビルドして Trusted Publishing で PyPI に公開します。
+リリースは [Release Please](https://github.com/googleapis/release-please) で自動化しています。コミットメッセージは [Conventional Commits](https://www.conventionalcommits.org/) に従い、リリース用の pull request をマージすると GitHub Release が作成され、Trusted Publishing で PyPI に公開されます。
 
 ## ライセンス
 
