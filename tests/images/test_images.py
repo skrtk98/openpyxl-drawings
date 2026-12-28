@@ -11,6 +11,8 @@ from openpyxl_drawings import (
     load_workbook,
 )
 
+from .conftest import EMF, JPEG, PNG, SVG
+
 
 @pytest.fixture
 def wb(sample_xlsx):
@@ -124,5 +126,5 @@ def test_new_and_copied_sheets(wb, tmp_path):
 
 
 def test_read_only_rejected(sample_xlsx):
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="read_only"):
         load_workbook(sample_xlsx, read_only=True)
